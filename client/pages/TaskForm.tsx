@@ -21,7 +21,7 @@ import {
 } from "../components/ui/alert-dialog";
 
 import { ArrowLeft, Trash2 } from "lucide-react";
-
+const today = new Date().toISOString().split("T")[0];
 interface TaskData {
   title: string;
   description: string;
@@ -172,6 +172,7 @@ if (success) {
                 <Input
                   type="date"
                   value={formData.dueDate}
+                  min={today} 
                   onChange={(e) =>
                     setFormData({ ...formData, dueDate: e.target.value })
                   }

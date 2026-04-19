@@ -7,12 +7,12 @@ import {
   doc,
   addDoc,
   deleteDoc,
-  Timestamp
+  Timestamp,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
 
-// Type
+// ✅ TYPE
 export type DemoTask = {
   id: string;
   title: string;
@@ -24,14 +24,18 @@ export type DemoTask = {
   userId: string;
 };
 
-// 🔥 FETCH TASKS
-export const subscribeToTasks = (userId: string, callback: (tasks: DemoTask[]) => void) => {
-  if (!userId) {
-    console.error("❌ No userId");
-    return () => {};
-  }
+// ✅ FETCH TASKS (FILTER BY USER 🔥)
+export const subscribeToTasks = (
+  userId: string,
+  callback: (tasks: DemoTask[]) => void
+) => {
+  if (!userId) return () => {};
 
-const q = collection(db, "tasks");
+  const q = query(
+    collection(db, "tasks"),
+    where("userId", "==", userId)
+  );
+
   return onSnapshot(q, (snapshot) => {
     const tasks = snapshot.docs.map((docItem) => {
       const data = docItem.data();
@@ -51,42 +55,49 @@ const q = collection(db, "tasks");
     callback(tasks);
   });
 };
+
+// ✅ ADD TASK (FIRESTORE SAVE)
 export const addTask = async (task: any) => {
   try {
-    console.log("🔥 Trying to save:", task);
-
-    // 🔥 SIMPLE SAVE (no timestamp, no spread)
     const docRef = await addDoc(collection(db, "tasks"), {
       title: task.title,
       description: task.description,
-      dueDate: task.dueDate,
+      dueDate: Timestamp.fromDate(task.dueDate), // 🔥 IMPORTANT
       category: task.category,
       priority: task.priority,
       status: task.status,
       userId: task.userId,
     });
 
-    console.log("✅ Task added successfully:", docRef.id);
-
+    console.log("✅ Task added:", docRef.id);
     return true;
   } catch (error: any) {
-    console.error("❌ ERROR:", error);
-    alert(error.message);   // 🔥 VERY IMPORTANT
+    console.error("❌ Error:", error);
+    alert(error.message);
     return false;
   }
 };
-// ✏️ UPDATE
+
+// ✅ UPDATE TASK
 export const updateTask = async (id: string, updatedData: any) => {
-  const taskRef = doc(db, "tasks", id);
+  try {
+    const taskRef = doc(db, "tasks", id);
 
-  if (updatedData.dueDate) {
-    updatedData.dueDate = Timestamp.fromDate(new Date(updatedData.dueDate));
+    if (updatedData.dueDate) {
+      updatedData.dueDate = Timestamp.fromDate(updatedData.dueDate);
+    }
+
+    await updateDoc(taskRef, updatedData);
+  } catch (error) {
+    console.error("❌ Update error:", error);
   }
-
-  await updateDoc(taskRef, updatedData);
 };
 
-// ❌ DELETE
+// ✅ DELETE TASK
 export const deleteTask = async (id: string) => {
-  await deleteDoc(doc(db, "tasks", id));
+  try {
+    await deleteDoc(doc(db, "tasks", id));
+  } catch (error) {
+    console.error("❌ Delete error:", error);
+  }
 };
