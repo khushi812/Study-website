@@ -4,13 +4,29 @@ import { Toaster } from "@/components/ui/toaster";
 import { createRoot } from "react-dom/client";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+
+import {
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
+import {
+  AuthProvider,
+  useAuth,
+} from "@/contexts/AuthContext";
+
 import { ThemeProvider } from "@/contexts/ThemeContext";
+
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 
-// Pages
+// ✅ PAGES
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -20,6 +36,9 @@ import TaskForm from "./pages/TaskForm";
 import Completed from "./pages/Completed";
 import Calendar from "./pages/Calendar";
 import Profile from "./pages/Profile";
+import Pomodoro from "./pages/Pomodoro";
+import Analytics from "./pages/Analytics";
+import AITimetable from "./pages/AITimetable";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,16 +46,20 @@ const queryClient = new QueryClient();
 const AppRoutes = () => {
   const { user, loading } = useAuth();
 
+  // ✅ LOADING SCREEN
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
+
         <div className="text-center">
+
           <svg
             className="animate-spin h-8 w-8 text-blue-600 mx-auto"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
           >
+
             <circle
               className="opacity-25"
               cx="12"
@@ -45,26 +68,76 @@ const AppRoutes = () => {
               stroke="currentColor"
               strokeWidth="4"
             ></circle>
+
             <path
               className="opacity-75"
               fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 
+              5.291A7.962 7.962 0 014 12H0c0 3.042 
+              1.135 5.824 3 7.938l3-2.647z"
             ></path>
+
           </svg>
-          <p className="mt-4 text-gray-600">Loading...</p>
+
+          <p className="mt-4 text-gray-600">
+            Loading...
+          </p>
+
         </div>
+
       </div>
     );
   }
 
   return (
     <Routes>
-      {/* Public Routes */}
-      <Route path="/" element={user ? <Navigate to="/dashboard" replace /> : <Landing />} />
-      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
-      <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <Register />} />
 
-      {/* Protected Routes */}
+      {/* ✅ PUBLIC ROUTES */}
+
+      <Route
+        path="/"
+        element={
+          user ? (
+            <Navigate
+              to="/dashboard"
+              replace
+            />
+          ) : (
+            <Landing />
+          )
+        }
+      />
+
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate
+              to="/dashboard"
+              replace
+            />
+          ) : (
+            <Login />
+          )
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          user ? (
+            <Navigate
+              to="/dashboard"
+              replace
+            />
+          ) : (
+            <Register />
+          )
+        }
+      />
+
+      {/* ✅ PROTECTED ROUTES */}
+
       <Route
         path="/dashboard"
         element={
@@ -73,6 +146,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/tasks"
         element={
@@ -81,6 +155,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/tasks/new"
         element={
@@ -89,6 +164,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/tasks/:id"
         element={
@@ -97,6 +173,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/completed"
         element={
@@ -105,6 +182,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/calendar"
         element={
@@ -113,6 +191,7 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/profile"
         element={
@@ -122,32 +201,84 @@ const AppRoutes = () => {
         }
       />
 
-      {/* Catch-all */}
-      <Route path="*" element={<NotFound />} />
+      {/* ✅ POMODORO TIMER */}
+
+      <Route
+        path="/pomodoro"
+        element={
+          <ProtectedRoute>
+            <Pomodoro />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ✅ ANALYTICS DASHBOARD */}
+
+      <Route
+        path="/analytics"
+        element={
+          <ProtectedRoute>
+            <Analytics />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ✅ AI TIMETABLE */}
+
+      <Route
+        path="/ai-timetable"
+        element={
+          <ProtectedRoute>
+            <AITimetable />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* ✅ NOT FOUND */}
+
+      <Route
+        path="*"
+        element={<NotFound />}
+      />
+
     </Routes>
   );
 };
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+
     <ThemeProvider>
+
       <TooltipProvider>
+
         <Toaster />
+
         <Sonner />
+
         <AuthProvider>
+
           <BrowserRouter>
+
             <AppRoutes />
+
           </BrowserRouter>
+
         </AuthProvider>
+
       </TooltipProvider>
+
     </ThemeProvider>
+
   </QueryClientProvider>
 );
 
-const rootElement = document.getElementById("root");
+const rootElement =
+  document.getElementById("root");
 
 if (rootElement) {
   const root = createRoot(rootElement);
+
   root.render(<App />);
 }
 

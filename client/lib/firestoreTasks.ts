@@ -5,9 +5,9 @@ import {
   where,
   updateDoc,
   doc,
-  addDoc,
   deleteDoc,
   Timestamp,
+  addDoc,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
@@ -18,6 +18,7 @@ export type DemoTask = {
   title: string;
   description: string;
   dueDate: Date;
+  dueTime?: string; // 🔥 NEW
   category: string;
   priority: string;
   status: "pending" | "completed";
@@ -45,6 +46,7 @@ export const subscribeToTasks = (
         title: data.title || "",
         description: data.description || "",
         dueDate: data.dueDate?.toDate?.() || new Date(),
+        dueTime: data.dueTime || "", // 🔥 NEW
         category: data.category || "",
         priority: data.priority || "",
         status: data.status || "pending",
@@ -62,7 +64,12 @@ export const addTask = async (task: any) => {
     const docRef = await addDoc(collection(db, "tasks"), {
       title: task.title,
       description: task.description,
-      dueDate: Timestamp.fromDate(task.dueDate), // 🔥 IMPORTANT
+
+      // 🔥 SAVE FULL DATE + TIME
+      dueDate: Timestamp.fromDate(task.dueDate),
+
+      dueTime: task.dueTime || "", // 🔥 NEW
+
       category: task.category,
       priority: task.priority,
       status: task.status,
@@ -70,24 +77,34 @@ export const addTask = async (task: any) => {
     });
 
     console.log("✅ Task added:", docRef.id);
+
     return true;
   } catch (error: any) {
     console.error("❌ Error:", error);
+
     alert(error.message);
+
     return false;
   }
 };
 
 // ✅ UPDATE TASK
-export const updateTask = async (id: string, updatedData: any) => {
+export const updateTask = async (
+  id: string,
+  updatedData: any
+) => {
   try {
     const taskRef = doc(db, "tasks", id);
 
     if (updatedData.dueDate) {
-      updatedData.dueDate = Timestamp.fromDate(updatedData.dueDate);
+      updatedData.dueDate = Timestamp.fromDate(
+        updatedData.dueDate
+      );
     }
 
     await updateDoc(taskRef, updatedData);
+
+    console.log("✅ Task updated");
   } catch (error) {
     console.error("❌ Update error:", error);
   }
@@ -97,6 +114,8 @@ export const updateTask = async (id: string, updatedData: any) => {
 export const deleteTask = async (id: string) => {
   try {
     await deleteDoc(doc(db, "tasks", id));
+
+    console.log("✅ Task deleted");
   } catch (error) {
     console.error("❌ Delete error:", error);
   }
